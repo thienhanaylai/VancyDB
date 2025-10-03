@@ -40,19 +40,16 @@ export const createProduct = async (req, res) => {
   try {
     const files = req.files;
     const productData = req.body; // Lấy dữ liệu sản phẩm từ body
+    const initData = {
+      ...productData,
+      images: [],
+    };
 
-    if (!files || files.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "Vui lòng cung cấp ít nhất một hình ảnh." });
-    }
+    const product = await Product.create(initData);
 
     // TẠO ĐƯỜNG DẪN THƯ MỤC LỒNG NHAU
     // Ví dụ: "products/matcha-test"
-    const folderPath = `products/${productData.name
-      .toLowerCase()
-      .split(" ")
-      .join("-")}`;
+    const folderPath = `products/${product._id}`;
 
     const uploadPromises = files.map(async (file) => {
       const optimizedBuffer = await sharp(file.buffer)
@@ -65,15 +62,20 @@ export const createProduct = async (req, res) => {
 
     const uploadResults = await Promise.all(uploadPromises);
 
-    // Phần còn lại của hàm không thay đổi
     const imageObjects = uploadResults.map((result) => result.secure_url);
 
     const finalProductData = {
-      ...productData,
+      ...initData,
       images: imageObjects,
     };
+    const updatedProduct = await Product.findByIdAndUpdate(
+      initData._id,
+      finalProductData,
+      {
+        new: true,
+      }
+    );
 
-    const product = await Product.create(finalProductData);
     res.status(201).json(product);
   } catch (error) {
     console.error("Lỗi khi tạo sản phẩm:", error);
@@ -176,10 +178,7 @@ export const deleteProduct = async (req, res) => {
 
     // 2. Tạo đường dẫn thư mục trên Cloudinary từ tên sản phẩm
     // **QUAN TRỌNG**: Logic này phải giống hệt với logic bạn dùng khi tạo sản phẩm
-    const folderPath = `products/${product.name
-      .toLowerCase()
-      .split(" ")
-      .join("-")}`;
+    const folderPath = `products/${product._id}`;
 
     // 3. Xóa tất cả các file trong thư mục đó bằng prefix
     // Prefix chính là đường dẫn thư mục
