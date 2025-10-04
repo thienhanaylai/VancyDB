@@ -14,7 +14,7 @@ const corsOptions = {
   optionsSuccessStatus: 200,
 };
 // Middleware để parse JSON body
-app.use(cors(corsOptions));
+app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // Để xử lý body có Content-Type là application/x-www-form-urlencoded
 

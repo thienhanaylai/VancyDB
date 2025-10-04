@@ -76,7 +76,7 @@ export const createProduct = async (req, res) => {
       }
     );
 
-    res.status(201).json(product);
+    res.status(201).json(updatedProduct);
   } catch (error) {
     console.error("Lỗi khi tạo sản phẩm:", error);
     res
@@ -120,24 +120,18 @@ export const updateProduct = async (req, res) => {
     const { id } = req.params;
     const productData = req.body;
     const files = req.files;
-    // 1. Tìm sản phẩm hiện tại trong DB
     const existingProduct = await Product.findById(id);
     if (!existingProduct) {
       return res.status(404).json({ message: "Product not found" });
     }
 
-    // Nếu có file mới được tải lên, ta sẽ xử lý việc thay thế ảnh
     if (files && files.length > 0) {
       const oldFolderPath = generateFolderPath(existingProduct.name);
 
-      // 3. Xóa tất cả các ảnh trong thư mục CŨ đó trên Cloudinary
       await cloudinary.v2.api.delete_resources_by_prefix(oldFolderPath);
-      // (Tùy chọn) Xóa luôn thư mục rỗng cũ
       await cloudinary.v2.api.delete_folder(oldFolderPath);
 
-      // 4. Xác định đường dẫn thư mục MỚI (nếu tên sản phẩm thay đổi)
       const newFolderPath = generateFolderPath(productData.name);
-      // 4. Tải các ảnh mới lên thư mục đó
       const uploadPromises = files.map(async (file) => {
         const optimizedBuffer = await sharp(file.buffer) // <-- Thêm lại bước nén ảnh
           .jpeg({ quality: 80 })
@@ -146,12 +140,10 @@ export const updateProduct = async (req, res) => {
       });
       const uploadResults = await Promise.all(uploadPromises);
 
-      // 5. Chuẩn bị dữ liệu ảnh mới để cập nhật vào DB
       const imageObjects = uploadResults.map((result) => result.secure_url);
       productData.images = imageObjects;
     }
 
-    // 6. Cập nhật sản phẩm trong DB với dữ liệu mới
     const updatedProduct = await Product.findByIdAndUpdate(id, productData, {
       new: true,
     });
