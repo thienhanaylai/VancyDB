@@ -47,8 +47,6 @@ export const createProduct = async (req, res) => {
 
     const product = await Product.create(initData);
 
-    // TẠO ĐƯỜNG DẪN THƯ MỤC LỒNG NHAU
-    // Ví dụ: "products/matcha-test"
     const folderPath = `products/${product._id}`;
 
     const uploadPromises = files.map(async (file) => {
@@ -56,7 +54,6 @@ export const createProduct = async (req, res) => {
         .jpeg({ quality: 80 })
         .toBuffer();
 
-      // GỬI LÊN VỚI ĐƯỜNG DẪN THƯ MỤC MỚI
       return uploadToCloudinary(optimizedBuffer, folderPath);
     });
 
@@ -67,7 +64,7 @@ export const createProduct = async (req, res) => {
     const updatedProduct = await Product.findByIdAndUpdate(
       product._id,
       { images: imageObjects },
-      { new: true } // Tùy chọn này để kết quả trả về là document đã được cập nhật
+      { new: true }
     );
 
     res.status(201).json(updatedProduct);
@@ -79,7 +76,6 @@ export const createProduct = async (req, res) => {
   }
 };
 
-// READ ALL (Không thay đổi)
 export const getProducts = async (req, res) => {
   try {
     const products = await Product.find({});
