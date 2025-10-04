@@ -64,16 +64,10 @@ export const createProduct = async (req, res) => {
 
     const imageObjects = uploadResults.map((result) => result.secure_url);
 
-    const finalProductData = {
-      ...initData,
-      images: imageObjects,
-    };
     const updatedProduct = await Product.findByIdAndUpdate(
-      initData._id,
-      finalProductData,
-      {
-        new: true,
-      }
+      product._id,
+      { images: imageObjects },
+      { new: true } // Tùy chọn này để kết quả trả về là document đã được cập nhật
     );
 
     res.status(201).json(updatedProduct);
@@ -110,8 +104,8 @@ export const getProductById = async (req, res) => {
   }
 };
 
-const generateFolderPath = (productName) => {
-  return `products/${productName.toLowerCase().split(" ").join("-")}`;
+const generateFolderPath = (product) => {
+  return `products/${product._id}`;
 };
 
 // UPDATE
@@ -126,12 +120,12 @@ export const updateProduct = async (req, res) => {
     }
 
     if (files && files.length > 0) {
-      const oldFolderPath = generateFolderPath(existingProduct.name);
+      const oldFolderPath = `products/` + `${existingProduct._id}`;
 
       await cloudinary.v2.api.delete_resources_by_prefix(oldFolderPath);
       await cloudinary.v2.api.delete_folder(oldFolderPath);
 
-      const newFolderPath = generateFolderPath(productData.name);
+      const newFolderPath = `products/` + `${productData._id}`;
       const uploadPromises = files.map(async (file) => {
         const optimizedBuffer = await sharp(file.buffer) // <-- Thêm lại bước nén ảnh
           .jpeg({ quality: 80 })

@@ -35,6 +35,9 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    catalog: {
+      type: [String],
+    },
   },
   {
     timestamps: true,
