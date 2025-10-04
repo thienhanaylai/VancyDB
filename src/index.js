@@ -9,14 +9,11 @@ import cors from "cors";
 // Khởi tạo ứng dụng Express
 const app = express();
 const port = process.env.PORT || 3000;
-const corsOptions = {
-  origin: "https://admin.nguyenlieuvancy.shop",
-  optionsSuccessStatus: 200,
-};
+
 // Middleware để parse JSON body
-app.use(cors(corsOptions));
+app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // Để xử lý body có Content-Type là application/x-www-form-urlencoded
+app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/product", ProductRoutes);
 app.use("/api/user", UserRoutes);
