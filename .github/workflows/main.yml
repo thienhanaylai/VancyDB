@@ -1,0 +1,29 @@
+# Đặt tên cho workflow
+name: Deploy to Server via SSH
+
+# Kích hoạt workflow khi có code được push lên nhánh 'main'
+on:
+  push:
+    branches: [ main ]
+
+# Định nghĩa các công việc cần chạy
+jobs:
+  deploy:
+    # Chạy trên một máy chủ ảo Ubuntu mới nhất của GitHub
+    runs-on: ubuntu-latest
+
+    # Các bước thực hiện
+    steps:
+      - name: SSH into server and pull code
+        # Sử dụng một Action có sẵn để thực hiện việc SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}               # IP hoặc hostname của máy chủ
+          username: ${{ secrets.USERNAME }}         # Tên đăng nhập SSH
+          password: ${{ secrets.PASSWORD }}
+          port: 22              # Port SSH (thường là 22)
+          
+          # Các lệnh sẽ được chạy trên máy chủ của bạn
+          script: |
+            cd VancyDB/   # <-- THAY ĐỔI: Đường dẫn đến thư mục dự án
+            git pull origin main
